@@ -15,6 +15,8 @@ var (
 func helloHandler(w http.ResponseWriter, r *http.Request) {
 	// w 是写给浏览器的响应对象
 	// r 是浏览器发来的请求对象（这里没用到）
+	// fmt.Println("请求路径:", r.URL.Path)
+
 	mux.Lock()
 	defer mux.Unlock()
 	visitCount++
@@ -28,10 +30,16 @@ func healthHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "OK")
 }
 
+func faviconHandler(w http.ResponseWriter, r *http.Request) {
+	// 返回 204 表示成功但无内容，浏览器不会显示错误
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func main() {
 	// 告诉服务器：当有人访问根路径"/"时，使用helloHandler函数来处理
 	http.HandleFunc("/", helloHandler)
 	http.HandleFunc("/health", healthHandler)
+	http.HandleFunc("/favicon.ico", faviconHandler) // 专门处理图标请求
 
 	fmt.Println("Server starting at http://localhost:8080")
 
