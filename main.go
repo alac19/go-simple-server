@@ -6,10 +6,20 @@ import (
 	"sync"
 )
 
-var (
-	visitCount int
-	mux        sync.Mutex
-)
+type Counter struct {
+	value int
+	mu    sync.Mutex
+}
+
+func (c *Counter) Inc() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.value++
+	return c.value
+}
+
+// 在 main 中创建实例
+var globalCounter = &Counter{}
 
 // 定义一个处理函数，当有人访问网站时调用这个函数
 func helloHandler(w http.ResponseWriter, r *http.Request) {
@@ -17,10 +27,7 @@ func helloHandler(w http.ResponseWriter, r *http.Request) {
 	// r 是浏览器发来的请求对象（这里没用到）
 	// fmt.Println("请求路径:", r.URL.Path)
 
-	mux.Lock()
-	defer mux.Unlock()
-	visitCount++
-	count := visitCount
+	count := globalCounter.Inc()
 
 	fmt.Fprintf(w, "Hello, 这是你的第 %d 次访问！", count)
 }
