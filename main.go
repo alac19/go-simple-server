@@ -3,13 +3,24 @@ package main // 声明这是一个可执行程序的 main 包
 import (
 	"fmt"
 	"net/http" // 提供 HTTP 服务器功能
+	"sync"
+)
+
+var (
+	visitCount int
+	mux        sync.Mutex
 )
 
 // 定义一个处理函数，当有人访问网站时调用这个函数
 func helloHandler(w http.ResponseWriter, r *http.Request) {
 	// w 是写给浏览器的响应对象
 	// r 是浏览器发来的请求对象（这里没用到）
-	fmt.Fprintf(w, "Hello, 这是我的第一个独立Go Web服务器！")
+	mux.Lock()
+	defer mux.Unlock()
+	visitCount++
+	count := visitCount
+
+	fmt.Fprintf(w, "Hello, 这是你的第 %d 次访问！", count)
 }
 
 func healthHandler(w http.ResponseWriter, r *http.Request) {
