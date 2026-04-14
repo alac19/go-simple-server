@@ -18,6 +18,13 @@ func (c *Counter) Inc() int {
 	return c.value
 }
 
+// 获取当前值
+func (c *Counter) Value() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.value
+}
+
 // 在 main 中创建实例
 var globalCounter = &Counter{}
 
@@ -42,11 +49,19 @@ func faviconHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// 返回纯数字的计数器值
+func countHandler(w http.ResponseWriter, r *http.Request) {
+	count := globalCounter.Value()
+
+	fmt.Fprintf(w, "%d", count)
+}
+
 func main() {
 	// 告诉服务器：当有人访问根路径"/"时，使用helloHandler函数来处理
 	http.HandleFunc("/", helloHandler)
 	http.HandleFunc("/health", healthHandler)
 	http.HandleFunc("/favicon.ico", faviconHandler) // 专门处理图标请求
+	http.HandleFunc("/count", countHandler)
 
 	fmt.Println("Server starting at http://localhost:8080")
 
